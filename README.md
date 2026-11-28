@@ -58,6 +58,7 @@ cat pipeline_out/report.md
 | `04-reasoner` | модель non-thinking, рассуждать не умеет | `agents/specs/04-reasoner.json` |
 | `05-optimizer` | кэш ответов, экономия квоты | `agents/specs/05-optimizer.json` |
 | `06-verifier` | проверяет тесты запуском кода | `agents/specs/06-verifier.json` |
+| `07-explainer` | пишет разбор найденного теста | `agents/specs/07-explainer.json` |
 
 Каждый субагент описан в JSON: инструменты, лимиты, промпт.
 Исполнитель `core/pipeline.py` читает спецификации и крутит цикл.
