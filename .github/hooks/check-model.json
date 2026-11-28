@@ -1,0 +1,6 @@
+{
+  "name": "one-model-only",
+  "description": "Проверить, что в проекте нет моделей кроме Qwen",
+  "on": "preCommit",
+  "command": "py .github/hooks/scripts/check_model.py"
+}
