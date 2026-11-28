@@ -1,0 +1,4 @@
+# ключ команды — никогда в git
+.secrets/
+*.token
+HACK_TOKEN

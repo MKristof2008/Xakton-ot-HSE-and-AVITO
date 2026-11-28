@@ -1,0 +1,25 @@
+{
+  "name": "qwen",
+  "description": "The only model allowed by the contest rules. Never modified, never replaced.",
+  "id": "Qwen/Qwen3-Coder-Next",
+  "base_url": "https://hack-contest.hse-hack-club.ru/v1",
+  "endpoint": "/chat/completions",
+  "auth": "team key from live/.secrets/participant.token",
+  "facts": {
+    "thinking": false,
+    "context_tokens": 262144,
+    "tool_calling_via_proxy": false,
+    "russian_only_prompt": "rejected upstream"
+  },
+  "defaults": {
+    "temperature": 0.3,
+    "max_tokens": 800,
+    "language": "en",
+    "retries": 3,
+    "retry_backoff_sec": 2
+  },
+  "guard": {
+    "rule": "no other model id may appear anywhere in the solution",
+    "check": "grep -r 'model' for any id that is not Qwen/Qwen3-Coder-Next"
+  }
+}

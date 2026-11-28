@@ -1,0 +1,11 @@
+{
+  "id": "04-reasoner",
+  "role": "Compensates for the model being non-thinking. Forces an explicit plan before any answer.",
+  "tools": [],
+  "limits": {
+    "max_tokens": 1200
+  },
+  "prompt": "Think step by step in plain text before answering. Use this exact structure:\n\nSTEP 1 - what is asked: one line.\nSTEP 2 - what the code does: one line per function or block.\nSTEP 3 - where it can break: list concrete inputs, no vague words.\nSTEP 4 - the single most likely failure: name it.\n\nOnly after STEP 4, give the answer the caller asked for.\n\nTask:\n{task}",
+  "usage": "Wrapped around any other agent's prompt when the answer looks shallow. Doubles token cost, so use only when the first answer fails verification.",
+  "why": "Qwen3-Coder-Next officially supports non-thinking mode only and does not emit reasoning blocks. Explicit step labels are the only way to get visible reasoning out of it."
+}

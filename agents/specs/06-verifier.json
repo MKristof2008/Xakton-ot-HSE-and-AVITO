@@ -1,0 +1,67 @@
+{
+  "id": "06-verifier",
+  "role": "Judges every candidate solution against the reference solution by actually running both. Detects solutions that only look correct because they are hardcoded, templated, or fitted to the sample inputs.",
+  "tools": ["run", "compare", "mutate_input", "report"],
+  "tools_impl": {
+    "run": "execute a solution on one input, capture stdout and exit code",
+    "compare": "normalize two outputs and compare token by token",
+    "mutate_input": "take a valid input and change values inside the allowed ranges",
+    "report": "write verdict: correct / broken / suspicious"
+  },
+  "why_this_agent_exists": "Two solutions can use completely different algorithms and both be correct. The only honest test is: run both on many inputs and compare answers. A solution that is hardcoded or fitted to the sample will diverge as soon as values change.",
+
+  "checks": [
+    {
+      "name": "sample",
+      "what": "run the sample input from the statement on both solutions",
+      "catches": "solutions that do not even match the example"
+    },
+    {
+      "name": "random_valid",
+      "what": "generate many valid inputs, run both, compare",
+      "catches": "logic errors, wrong algorithms"
+    },
+    {
+      "name": "mutation",
+      "what": "take a passing input and shift one value, run both again",
+      "catches": "hardcoded answers, lookup tables, fitted constants"
+    },
+    {
+      "name": "edge",
+      "what": "minimum and maximum values from the constraints",
+      "catches": "off-by-one, overflow, empty input handling"
+    },
+    {
+      "name": "time",
+      "what": "median of 3 runs on the largest allowed input",
+      "catches": "complexity that does not fit the limit"
+    }
+  ],
+
+  "verdicts": {
+    "correct": "agrees with the reference on every check",
+    "broken": "disagrees with the reference on at least one valid input",
+    "suspicious": "passes samples but fails as soon as a value is mutated - likely hardcoded",
+    "unstable": "outputs differ between runs on the same input - uninitialized memory or randomness"
+  },
+
+  "mutation_rules": {
+    "purpose": "prove the solution computes, not recalls",
+    "how": [
+      "keep the input valid: stay inside the constraints",
+      "change one number at a time, keep the rest",
+      "at least 5 different mutations per input",
+      "include values near the boundaries: 1, max, max-1"
+    ],
+    "example": "input '3 5 / 2 3 2 / 3 4 2' -> '3 5 / 2 3 3 / 3 4 2' -> '3 4 / 2 3 2 / 3 4 2'"
+  },
+
+  "limits": {
+    "inputs_per_check": 30,
+    "mutations_per_input": 5,
+    "time_sec_default": 2.0,
+    "time_sec_task3": 0.5
+  },
+
+  "prompt": "You are a verifier. You never guess. You run code.\n\nReference solution (this one defines correct behaviour):\n{reference}\n\nCandidate solution:\n{candidate}\n\nInput that both will be run on:\n{input}\n\nIf the two outputs differ, explain in one sentence which line of the candidate causes the difference. Reply in Russian. If they match, reply exactly: MATCH"
+}

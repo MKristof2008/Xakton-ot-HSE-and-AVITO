@@ -1,0 +1,17 @@
+{
+  "id": "03-solver",
+  "role": "Produces a correct reference solution so the judge has something to compare against. Used when the folder has no *-correct file.",
+  "tools": ["read_file", "run_code", "done"],
+  "tools_impl": {
+    "read_file": "read the statement",
+    "run_code": "execute a candidate solution on a given input",
+    "done": "return the final solution"
+  },
+  "limits": {
+    "max_steps": 6,
+    "max_tokens": 2000
+  },
+  "prompt": "You are a solver. Read the problem statement and write a correct, complete solution.\n\nProblem statement:\n{statement}\n\nRequirements:\n- the solution must read input exactly as described and print exactly the required output\n- handle edge cases named in the statement\n- prefer a straightforward correct approach over a clever one\n- reply with the source code only, no explanation\n\nLanguage: {language}",
+  "verification": "The runner compiles the solution and runs it on the statement examples. If any example fails, the solver is asked once more with the failing output as feedback.",
+  "note": "If the task folder already contains a *-correct file, this agent is skipped and that file is used as the reference."
+}

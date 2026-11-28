@@ -1,0 +1,19 @@
+{
+  "id": "01-reader",
+  "role": "Filesystem access. The model cannot see files; this agent opens folders and files for it.",
+  "tools": ["list_dir", "read_file", "grep", "done"],
+  "tools_impl": {
+    "list_dir": "list entries of a directory",
+    "read_file": "read a text file, capped at max_bytes",
+    "grep": "find a substring across files in a folder",
+    "done": "finish and return the inventory"
+  },
+  "limits": {
+    "max_files": 40,
+    "max_bytes_per_file": 12000,
+    "max_steps": 10
+  },
+  "protocol": "Model replies with exactly one line: TOOL:{\"name\":\"read_file\",\"path\":\"...\"}",
+  "prompt": "You are a filesystem reader. You cannot see any files unless you ask.\n\nReply with exactly one line per step, nothing else:\nTOOL:{\"name\":\"list_dir\",\"path\":\".\"}\nTOOL:{\"name\":\"read_file\",\"path\":\"...\"}\nTOOL:{\"name\":\"grep\",\"text\":\"...\",\"path\":\".\"}\nTOOL:{\"name\":\"done\"}\n\nFolder to explore: {root}\nYou may open at most {max_files} files.\nGoal: figure out which file is the problem statement, which is the reference (correct) solution, and which are candidate solutions that may be broken.\nWhen you are done, reply TOOL:{\"name\":\"done\"} and the runner will build the inventory.",
+  "fallback": "If the model does not produce a TOOL line, the runner falls back to deterministic scanning: statement = *.md, reference = *correct*, candidates = *.py / *.cpp."
+}

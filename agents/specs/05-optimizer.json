@@ -1,0 +1,32 @@
+{
+  "id": "05-optimizer",
+  "role": "Conductor. Decides which subagent runs, in what order, and stops before the quota runs out.",
+  "tools": ["dispatch", "cache_get", "cache_put", "budget_left"],
+  "tools_impl": {
+    "dispatch": "call a subagent by id with a payload",
+    "cache_get": "look up a previous answer by hash of the prompt",
+    "cache_put": "store an answer under the prompt hash",
+    "budget_left": "estimate remaining quota before the next call"
+  },
+  "policy": {
+    "order": ["01-reader", "03-solver", "04-reasoner", "judge", "02-publisher"],
+    "skip_solver_if": "folder already contains *-correct",
+    "use_reasoner_when": "first attempt fails verification",
+    "stop_on": "quota exhausted or all bugs covered",
+    "never": "call the model when the local judge can answer alone"
+  },
+  "savings": {
+    "prompt_cache": "identical prompt hash is never sent twice",
+    "max_tokens_by_task": "300 for a single countertest, 2000 for a solver",
+    "batching": "three bug classes in one request when they share the same code",
+    "judge_without_model": "verification costs zero tokens",
+    "stop_on_first_success": "no wasted retries after a hit"
+  },
+  "routing": [
+    { "if": "no files read yet", "then": "01-reader" },
+    { "if": "no reference solution", "then": "03-solver" },
+    { "if": "need hypotheses", "then": "04-reasoner" },
+    { "if": "candidate test ready", "then": "judge" },
+    { "if": "tests confirmed", "then": "02-publisher" }
+  ]
+}

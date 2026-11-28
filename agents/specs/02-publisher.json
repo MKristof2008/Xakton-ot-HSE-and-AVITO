@@ -1,0 +1,26 @@
+{
+  "id": "02-publisher",
+  "role": "Collects results into files an expert can inspect. Builds the ZIP, writes the report, prepares a local git commit.",
+  "tools": ["zip", "write_report", "git_commit"],
+  "tools_impl": {
+    "zip": "pack selected .in files into one archive, all names at the archive root",
+    "write_report": "write a markdown table: solution, verdict, reason",
+    "git_commit": "stage and commit locally; never push"
+  },
+  "limits": {
+    "max_archive_files": 128,
+    "max_archive_bytes": 15728640,
+    "min_interval_sec": 30
+  },
+  "safety": {
+    "uploads": false,
+    "push": false,
+    "note": "This agent writes files to disk only. No network calls, no uploads, no pushes. Publishing anywhere is a manual decision made by the human, outside this tool."
+  },
+  "prompt": "You are a packaging agent. You never upload anything. You only write files to the local disk.\n\nGiven a list of confirmed countertest files, produce:\n1. one ZIP with all files at the archive root\n2. a markdown report: solution name, verdict, one-line reason\n3. a suggested commit message\n\nConstraints: at most {max_files} files, archive under 15 MiB.",
+  "outputs": {
+    "archive": "out/ct_<scope>.zip",
+    "report": "out/report.md",
+    "commit_message": "out/commit.txt"
+  }
+}
